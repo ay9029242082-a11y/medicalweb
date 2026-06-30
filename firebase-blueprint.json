@@ -1,0 +1,137 @@
+{
+  "entities": {
+    "User": {
+      "title": "User Profile",
+      "description": "User profile information containing basic contact details",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Unique user ID matching the Auth UID"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "User email address"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User's preferred display name"
+        },
+        "phoneNumber": {
+          "type": "string",
+          "description": "Contact phone number"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "ISO timestamp of profile creation"
+        }
+      },
+      "required": ["uid", "email", "displayName"]
+    },
+    "Booking": {
+      "title": "Medical Appointment",
+      "description": "Patient's clinical or consultation appointment details",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique medical appointment code"
+        },
+        "userId": {
+          "type": "string",
+          "description": "The UID of the user who booked this appointment"
+        },
+        "doctorId": {
+          "type": "string",
+          "description": "ID of the selected medical specialist"
+        },
+        "doctorName": {
+          "type": "string",
+          "description": "Full name of the specialist"
+        },
+        "doctorTitle": {
+          "type": "string",
+          "description": "Clinical title or specialty rank"
+        },
+        "doctorImage": {
+          "type": "string",
+          "description": "URL to doctor's portrait"
+        },
+        "departmentId": {
+          "type": "string",
+          "description": "ID of the healthcare department"
+        },
+        "departmentName": {
+          "type": "string",
+          "description": "Display name of the department"
+        },
+        "date": {
+          "type": "string",
+          "description": "Scheduled date of appointment"
+        },
+        "time": {
+          "type": "string",
+          "description": "Chosen session time slot"
+        },
+        "patientName": {
+          "type": "string",
+          "description": "Name of the patient being seen"
+        },
+        "patientEmail": {
+          "type": "string",
+          "format": "email",
+          "description": "Patient's contact email"
+        },
+        "patientPhone": {
+          "type": "string",
+          "description": "Patient's contact phone number"
+        },
+        "appointmentType": {
+          "type": "string",
+          "enum": ["Consultation", "Follow-up", "Check-up"],
+          "description": "The nature of the session"
+        },
+        "symptoms": {
+          "type": "string",
+          "description": "Short summary of symptoms or diagnostic complaint"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Scheduled", "Completed", "Cancelled"],
+          "description": "Current status of the appointment"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the booking was submitted"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "doctorId",
+        "doctorName",
+        "doctorTitle",
+        "departmentId",
+        "departmentName",
+        "date",
+        "time",
+        "patientName",
+        "patientEmail",
+        "patientPhone",
+        "appointmentType",
+        "status"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User profile collection"
+    },
+    "/bookings/{bookingId}": {
+      "schema": "Booking",
+      "description": "Bookings collection keyed by unique booking ID"
+    }
+  }
+}

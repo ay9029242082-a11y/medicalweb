@@ -1,0 +1,80 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+    
+    // Helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    
+    function isAdmin() {
+      return isSignedIn() && (request.auth.token.email == 'ay9029242082@gmail.com' || request.auth.uid == 'admin-uid');
+    }
+    
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+    
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+    
+    function incoming() {
+      return request.resource.data;
+    }
+    
+    function existing() {
+      return resource.data;
+    }
+
+    // 1. User Profiles Rules
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow create: if isOwner(userId) 
+        && incoming().uid == userId
+        && incoming().email is string && incoming().email.size() <= 128
+        && incoming().displayName is string && incoming().displayName.size() <= 128;
+      allow update: if isOwner(userId)
+        && incoming().uid == userId
+        && incoming().email == existing().email
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'phoneNumber']);
+    }
+
+    // 2. Bookings Rules
+    match /bookings/{bookingId} {
+      allow get: if isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      
+      allow create: if isSignedIn()
+        && (incoming().userId == request.auth.uid || isAdmin())
+        && isValidId(bookingId)
+        && incoming().id == bookingId
+        && incoming().status == 'Scheduled'
+        && incoming().patientName is string && incoming().patientName.size() <= 100
+        && incoming().patientEmail is string && incoming().patientEmail.size() <= 100
+        && incoming().patientPhone is string && incoming().patientPhone.size() <= 50
+        && incoming().doctorName is string && incoming().doctorName.size() <= 100
+        && incoming().date is string && incoming().date.size() <= 20
+        && incoming().time is string && incoming().time.size() <= 20;
+
+      allow update: if isSignedIn()
+        && (existing().userId == request.auth.uid || isAdmin())
+        && (incoming().userId == request.auth.uid || isAdmin())
+        && (
+          // Action: Cancel
+          (incoming().status == 'Cancelled' && incoming().diff(existing()).affectedKeys().hasOnly(['status'])) ||
+          // Action: Reschedule
+          ((incoming().status == 'Scheduled' || incoming().status == 'Cancelled') && 
+           incoming().diff(existing()).affectedKeys().hasOnly(['date', 'time', 'status'])) ||
+          isAdmin()
+        );
+      
+      allow delete: if isAdmin();
+    }
+  }
+}

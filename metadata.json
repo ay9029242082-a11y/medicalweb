@@ -1,0 +1,6 @@
+{
+  "name": "Iris Medical Center",
+  "description": "A modern, clean hospital website with comprehensive department information, doctor directories, and an interactive appointment booking system.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
